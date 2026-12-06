@@ -43,7 +43,14 @@ def load_api_resources(api) -> pd.DataFrame:
         print(f"Loaded '{resource['name']}': {len(df):,} rows")
     if not frames:
         raise ValueError('No resource with ferry ticket counts found.')
-    return pd.concat(frames, ignore_index=True)
+    # The package offers the same data as a datastore and as file
+    # downloads; keep one row per timestamp, from the first resource
+    api_df = _parse(pd.concat(frames, ignore_index=True))
+    before = len(api_df)
+    api_df = api_df.drop_duplicates('Timestamp', keep='first')
+    print(f"Kept {len(api_df):,} unique timestamps "
+          f"({before - len(api_df):,} repeated across resources)")
+    return api_df.reset_index(drop=True)
 
 
 def load_archive(path: Path) -> pd.DataFrame:
