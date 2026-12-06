@@ -90,21 +90,22 @@ Interactive dashboard featuring:
 
 ## Repository Structure
 ```
-toronto-mental-health/
-├── data/
-│   ├── raw/          # Original datasets
-│   └── processed/    # Cleaned data files
+mental-health-services/
 ├── notebooks/
-│   ├── 01_data_collection.ipynb
-│   └── 02_analysis.ipynb
+│   └── 01_data_collection.ipynb   # API collection, cleaning, spatial joins
+├── writeups/
+│   └── viz1_description.md        # Notes on the Tableau dashboard
 └── README.md
 ```
+The notebook writes its outputs to `data/processed/` (not stored in the
+repo). The maps and the service vs apprehension analysis are in the
+Tableau Public dashboard linked below.
 
 ## Running the Analysis
 1. Clone this repository
 2. Install requirements: `pip install pandas geojson`
 3. Run the Jupyter notebooks in sequence
-4. View the Tableau dashboard [link](https://public.tableau.com/app/profile/tsbarr/viz/TorontoNeighbourhoodsMentalHealthApprehensionsandServices/MentalHealthServicesandCrisisResponseDistribution?publish=yes)
+4. View the Tableau dashboard [link](https://public.tableau.com/app/profile/tsbarr/viz/TorontoNeighbourhoodsMentalHealthApprehensionsandServices/MentalHealthServicesandCrisisResponseDistribution)
 
 ---
 *Part of a portfolio demonstrating data science applications in public health and urban planning. Created during my transition from evolutionary biology research to data science.*

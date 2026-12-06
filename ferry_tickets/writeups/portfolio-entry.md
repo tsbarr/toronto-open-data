@@ -1,111 +1,61 @@
-# Toronto Ferry System Analysis: From Data to Insights
+# Toronto Island Ferry: 12 Years of Ticket Data
 
 ## Project Overview
-An analysis of Toronto's Ferry system ticketing patterns from 2015-2024, revealing operational patterns and user behavior through data science techniques.
+An analysis of Toronto Island ferry ticket sales and redemptions from May 2015 to December 2026, using 15-minute counts from the City of Toronto Open Data Portal.
 
 ## Business Context
-The Toronto Island Ferry service connects downtown Toronto with the Toronto Islands, serving both commuters and tourists. Understanding ticket sales and usage patterns is crucial for:
-- Service optimization
-- Resource allocation
+The Toronto Island ferry connects downtown Toronto with Toronto Island Park and serves both visitors and island residents. Understanding when and how much the service is used matters for:
+- Service and staffing planning
 - Revenue forecasting
-- Customer experience improvement
+- Customer experience
 
 ## Technical Approach
 
-### Data Processing Pipeline
-```python
-def analyze_ferry_patterns(df):
-    """
-    Key steps in data processing:
-    1. Temporal feature engineering
-    2. Multi-scale aggregation
-    3. Pattern analysis
-    """
-    # Sample of actual implementation
-    df['datetime'] = pd.to_datetime(df['Timestamp'])
-    df['year'] = df['datetime'].dt.year
-    
-    # Aggregate at different time scales
-    yearly = df.groupby('year').agg({
-        'Sales Count': 'sum',
-        'Redemption Count': 'sum'
-    })
-```
+### Data Pipeline
+- Collected the data through the City's CKAN API (`common/toronto_api.py`)
+- The City's live file now starts in September 2024, so I combined it with an archive downloaded in October 2024 (`src/ferry_data.py`): one row per 15-minute timestamp, keeping the City's latest counts where the sources overlap (about 14% of overlapping intervals had been revised)
+- Result: 287,404 intervals, May 1, 2015 to December 4, 2026, with coverage checks by year and for gaps
 
-### Key Visualizations
-Created three complementary views:
-1. Yearly trends (bar chart)
-2. Monthly seasonality (line plot)
-3. Daily patterns (dual-line plot)
+### Analysis and Visualizations
+- Yearly, monthly and hourly aggregation in pandas (`src/ferry_analysis.py`, `notebooks/02_exploratory_analyses.ipynb`)
+- Three static charts for the write-up (`src/blog_charts.py`, `writeups/figures/`)
+- An interactive dashboard on [Tableau Public](https://public.tableau.com/app/profile/tsbarr/viz/TorontoFerryTicketSales_17206436740190/TorontoIslandFerry)
 
 ## Key Findings
 
-### System Recovery & Resilience
-- **COVID Impact**: ~70% reduction in volume during 2020
-- **Recovery Pattern**: Steady increase post-2020
-  - 2023 reached pre-pandemic levels
-  - 2024 maintaining stable volumes
-- **Insight**: System shows strong resilience to external shocks
+### Two shocks and a full recovery
+- **2017 flooding**: redemptions fell by about half while Toronto Island Park was closed (May 4 to July 30, 2017)
+- **2020 pandemic**: redemptions fell 71%
+- **Recovery**: by 2023, redemptions (1.50 million) were above any earlier year
+- **Records**: 1.53 million in 2025 and 1.65 million in 2026 (to December 4)
 
-### Seasonal Dynamics
-- **Peak Season** (Summer):
-  - Lower redemption/sales ratio (0.92 in June)
-  - Indicates higher proportion of new ticket purchases
-  - Suggests tourist-driven demand
-  
-- **Off Season** (Winter):
-  - Higher redemption/sales ratio (1.19 in December)
-  - Suggests prevalence of regular commuters
-  - More efficient ticket utilization
+### Seasonal patterns
+- August averages about 10,200 redemptions a day; January about 500
+- July and August are about 17 times busier per day than December to February
+- Redemption/sales ratio is lowest in June (0.93) and highest in December (1.19); timing of advance purchases is one possible explanation, not yet tested
 
-### Daily Operating Patterns
-- **Peak Hours**: 10:00-15:00
-  - Maximum activity at 12:00 (noon)
-  - Both sales and redemptions peak simultaneously
-- **Evening Pattern**: 20:00-23:00
-  - Sales exceed redemptions
-  - Suggests advance purchasing for next-day use
-- **Operational Implication**: Staffing needs vary significantly by time of day
+### Daily patterns
+- **Peak**: late morning to mid-afternoon, highest around noon across all days
+- **Weekends**: summer weekend days carry about 1.7 times as many passengers as weekdays, peaking around 1 PM
+- **Off-season weekdays** (November to March): a small morning bump (8 to 10 AM) and a higher afternoon peak (3 to 5 PM), a commuter-like shape
+- **Evenings** (8 to 11 PM): sales exceed redemptions, consistent with buying ahead
 
-## Business Recommendations
-
-1. **Resource Optimization**
-   - Adjust staffing levels based on daily patterns
-   - Focus customer service during 10:00-15:00 peak
-   - Consider reduced service during early morning hours
-
-2. **Customer Experience**
-   - Implement dynamic pricing for off-peak hours
-   - Promote advance purchase during evening hours
-   - Design different service levels for tourist vs. commuter seasons
-
-3. **Revenue Enhancement**
-   - Develop targeted pass options for regular commuters
-   - Consider seasonal pricing strategies
-   - Optimize ticket types based on usage patterns
+## Ideas This Raises (not tested)
+1. Match terminal staffing to the weekend and midday peaks
+2. Promote advance online purchase ahead of summer weekends
+3. Look at whether off-season service times fit the commuter-like weekday pattern
 
 ## Technical Skills Demonstrated
-- Data cleaning and preprocessing
-- Time series analysis
-- Statistical pattern recognition
-- Data visualization
-- Python programming (pandas, matplotlib, seaborn)
-- Business insight extraction
+- API data collection and merging sources with overlap checks
+- Data cleaning, validation and coverage reporting
+- Time series aggregation
+- Data visualization (matplotlib, Tableau Public)
+- Python (pandas), Git and GitHub
 
 ## Future Improvements
-1. Integration with weather data
-2. Predictive modeling for demand forecasting
-3. Analysis of special event impacts
-4. Geographic analysis of user patterns
-
-## Impact
-This analysis provides actionable insights for:
-- Operations planning
-- Resource allocation
-- Customer service improvement
-- Revenue optimization
-
-The findings can help the ferry service better serve its ~1.4 million annual passengers while optimizing operational efficiency.
+1. Join hourly weather data from Environment Canada (already downloaded in `notebooks/03_weather.ipynb`)
+2. Forecast daily demand
+3. Test the advance-purchase explanation for the redemption/sales ratio
 
 ---
-*Note: This analysis was conducted using public data from the City of Toronto Open Data Portal. Code available on GitHub.*
+*Data: City of Toronto Open Data, Toronto Island Ferry Ticket Counts. Full write-up: `writeups/blog.md`.*

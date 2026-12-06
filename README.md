@@ -71,7 +71,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Contact
 - Tania Barrera
-- [My website](taniabarrera.ca)
+- [My website](https://taniabarrera.ca)
 - [LinkedIn](https://www.linkedin.com/in/tania-sofia-barrera/)
 - [Tableau Public](https://public.tableau.com/app/profile/tsbarr/vizzes)
 
