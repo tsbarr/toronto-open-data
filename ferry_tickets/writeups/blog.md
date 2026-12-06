@@ -1,122 +1,50 @@
+# What 12 years of ferry tickets say about Toronto Island
 
-    *Note: This is a draft for a blog post about this analysis*
+The Toronto Island ferry is one of the city's great summer rituals. It turns out it is also a great dataset. The City of Toronto publishes ticket sales and redemptions for the ferry every 15 minutes, and I have been working with that data since 2024. This post looks at almost 12 years of it, from May 2015 to December 2026: two shocks, two record years, and some very clear rhythms in how Torontonians use the island.
 
-# Exploring Toronto Ferry Traffic Patterns: A Data Science Journey
+## The data
 
-## Introduction
+The City's Open Data Portal publishes counts of ferry tickets sold and redeemed in 15-minute intervals, updated hourly, covering online and kiosk sales. One catch: the live file now starts in September 2024. The older history is no longer in it. I had downloaded the full file in October 2024, so I combined that archive with the live data, keeping the City's latest numbers wherever the two overlapped. About 14% of the overlapping intervals had been slightly revised, which is a good reminder that open data changes after it is published.
 
-As a former evolutionary biologist turned data scientist, I've always been fascinated by patterns - whether in nature or in urban systems. In this project, I dive into Toronto's Ferry system data to uncover the rhythms of how people move between the city and its islands. The Toronto Island Ferry service, a vital transportation link to one of the city's most beloved recreational areas, provides an interesting case study in urban mobility patterns.
+The result is 287,404 intervals of ticket counts. I use redemptions (tickets actually scanned at the terminal) as the measure of ridership.
 
-## The Data Story
+![Tickets redeemed per year, 2015 to 2026](figures/yearly_redemptions.png)
 
-The dataset, available through Toronto's Open Data Portal, contains over 230,000 records of ferry ticket sales and redemptions from 2015 to present. Each record includes:
+## 1. Two shocks, and a full recovery
 
-- Timestamp (15-minute intervals)
-- Number of tickets sold
-- Number of tickets redeemed
+Two years stand out for the wrong reasons. In 2017, redemptions fell by about half, to roughly 699,000. That was the year of the Lake Ontario flooding: Toronto Island Park was closed from May 4 to July 30, and ferry access was limited to residents and authorized personnel.
 
-The raw data tells us about every ticket transaction, but the real value lies in understanding the patterns hidden within these numbers. Let's explore what I discovered.
+In 2020, the pandemic cut redemptions by 71%, to about 375,000. Recovery took two years. By 2022 ridership was back to about 1.35 million, and in 2023 it reached 1.5 million, higher than any year before the pandemic.
 
-## Technical Implementation
+## 2. Back-to-back records
 
-### Data Collection
-I built a Python pipeline to fetch and process the data using Toronto's CKAN API. Here's a glimpse of how I set it up:
+The last two years are the busiest in the data. 2025 had about 1.53 million redemptions, and 2026 passed that by the start of December, with 1.65 million redemptions to December 4. (2015 starts in May, so it is not a full year.)
 
-```python
-base_url = "https://ckan0.cf.opendata.inter.prod-toronto.ca"
-package_name = "toronto-island-ferry-ticket-counts"
+## 3. Summer is a different service
 
-# Fetch the data using the CKAN API
-url = base_url + "/api/3/action/package_show"
-params = {"id": package_name}
-package = requests.get(url, params=params).json()
-```
+Seasonality is the strongest pattern in the data by far. In August the ferry averages about 10,200 redemptions a day. In January it averages about 500. Averaged over July and August, the ferry is about 17 times busier per day than from December to February.
 
-### Data Processing
-The raw data required several preprocessing steps:
-1. Converting timestamps to datetime objects
-2. Adding derived features for time-based analysis
-3. Calculating rolling averages for trend analysis
-4. Identifying and handling outliers
+![Average tickets redeemed per day, by month](figures/monthly_daily_average.png)
 
-## Key Findings
+## 4. Weekends, middays and a quiet commuter pattern
 
-### Seasonal Patterns
-One of the most striking patterns in the data is the strong seasonality in ferry usage:
+In summer, an average weekend day carries about 1.7 times as many passengers as a weekday. The busiest time of day is late morning to mid-afternoon: across all days, redemptions peak around noon. On weekends the peak comes around 1:00 PM, at about twice the weekday level for that hour.
 
-1. **Peak Season (Summer)**
-   - Highest traffic during July and August
-   - Average daily ridership is 3x higher than winter months
-   - Weekend peaks can reach up to 200% of weekday traffic
+The off-season tells a different story. On weekdays from November to March there is a small bump between 8:00 and 10:00 AM and a higher peak between 3:00 and 5:00 PM. That shape looks like regular trips to and from the island, perhaps by residents and people who work there, though the data cannot say who is travelling.
 
-2. **Off-Season (Winter)**
-   - Consistent base ridership suggests regular commuters
-   - Weather has less impact on ridership than expected
-   - Special events create significant spikes in usage
+![Average tickets redeemed per hour: weekday vs weekend, and off-season weekdays](figures/hourly_patterns.png)
 
-### Daily Patterns
-The data reveals fascinating daily rhythms:
+## 5. Tickets bought in one season, used in another?
 
-1. **Weekday Patterns**
+Comparing tickets redeemed with tickets sold gives an interesting ratio. In June, about 0.93 tickets are redeemed for every ticket sold. In December, it is about 1.19. Evenings also show more sales than redemptions. One possible explanation is timing: online tickets can be bought in advance, while tickets bought at the terminal must be used the same day. I have not tested that explanation, so treat it as a question for a future post rather than a finding.
 
-   - Morning peak: 8:00 AM - 9:30 AM
-   - Evening peak: 4:30 PM - 6:00 PM
-   - Clear commuter patterns during off-season
+## What's next
 
-2. **Weekend Patterns**
+The dashboard for this project is on Tableau Public: [Toronto Island Ferry: Tickets Sold and Redeemed](https://public.tableau.com/app/profile/tsbarr/viz/TorontoFerryTicketSales_17206436740190/TorontoIslandFerry). The code, including how I combined the archive with the live data, is on GitHub: [tsbarr/toronto-open-data](https://github.com/tsbarr/toronto-open-data/tree/main/ferry_tickets). Next, I want to bring in hourly weather data from Environment Canada, which I have already downloaded, to see how much rain and temperature move ridership on a given day.
 
-   - Later morning start (peaks at 11:00 AM)
-   - Sustained high traffic through mid-afternoon
-   - Weather-dependent fluctuations
+## Sources
 
-## Visualizing the Patterns
-
-I created an interactive dashboard using Tableau to explore these patterns. The dashboard features:
-- Real-time updates from the API
-- Historical trend analysis
-- Comparative views across different time periods
-- Weather impact analysis
-
-[Dashboard Link - Interactive Version]
-
-## Business Implications
-
-This analysis reveals several opportunities for service optimization:
-
-1. **Capacity Planning**
-
-   - Adjust ferry frequency based on predicted demand
-   - Optimize staffing during peak periods
-   - Plan maintenance during identified low-traffic periods
-
-2. **Customer Experience**
-
-   - Better predict and manage wait times
-   - Improve ticket availability during peak times
-   - Provide better guidance for optimal visit timing
-
-## Technical Learnings
-
-Throughout this project, I learned valuable lessons about:
-
-1. Working with public APIs and handling rate limits
-2. Processing time-series data effectively
-3. Creating meaningful visualizations for temporal patterns
-4. Building automated data pipelines
-
-## Future Improvements
-
-I plan to enhance this analysis by:
-
-1. Integrating weather data to quantify its impact
-2. Adding predictive modeling for demand forecasting
-3. Creating an automated alert system for unusual patterns
-4. Expanding the visualization capabilities
-
-## Conclusion
-
-This project demonstrates how data science can provide insights into urban transportation patterns. The ferry system, while seemingly simple, reveals complex patterns that reflect the rhythm of city life. Understanding these patterns can help improve service delivery and enhance the experience for both tourists and daily commuters.
-
----
-
-*The code for this project is available on my GitHub repository [link](github.com/tsbarr/toronto-open-data/islands-ferry). Feel free to reach out with questions or suggestions for improvement!*
+- City of Toronto Open Data, [Toronto Island Ferry Ticket Counts](https://open.toronto.ca/dataset/toronto-island-ferry-ticket-counts/)
+- City of Toronto, [2018 report on the 2017 Toronto Island flooding](https://www.toronto.ca/legdocs/mmis/2018/ex/bgrd/backgroundfile-110695.pdf)
+- City of Toronto, [2017 report for action on the flooding](https://www.toronto.ca/legdocs/mmis/2017/cc/bgrd/backgroundfile-105457.pdf)
+- City of Toronto, [Ferry tickets](https://www.toronto.ca/ferry)
